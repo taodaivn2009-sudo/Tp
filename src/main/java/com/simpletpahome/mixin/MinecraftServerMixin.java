@@ -18,7 +18,7 @@ public abstract class MinecraftServerMixin {
         }
     }
 
-    @Inject(method = "stopServer", at = @At("HEAD"))
+    @Inject(method = "stop", at = @At("HEAD"))
     private void simpletpahome$onServerStopping(CallbackInfo ci) {
         SimpleTPAHome mod = SimpleTPAHome.getInstance();
         if (mod != null) {

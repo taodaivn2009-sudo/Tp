@@ -7,7 +7,7 @@ import net.minecraft.server.PlayerManager;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.ChatMessage;
+import net.minecraft.text.Text;
 
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -34,7 +34,7 @@ public final class Fabric164ServerBridge implements ServerBridge {
         if (entityUuid != null) {
             return entityUuid;
         }
-        String canonical = "OfflinePlayer:" + player.getCommandName().toLowerCase(Locale.ROOT);
+        String canonical = "OfflinePlayer:" + player.getCommandSourceName().toLowerCase(Locale.ROOT);
         return UUID.nameUUIDFromBytes(canonical.getBytes(StandardCharsets.UTF_8));
     }
 
@@ -48,7 +48,7 @@ public final class Fabric164ServerBridge implements ServerBridge {
 
     public void sendSourceMessage(CommandSource source, String message) {
         if (source != null) {
-            source.sendMessage(ChatMessage.of(message));
+            source.sendMessage(Text.literal(message));
         }
     }
 
@@ -68,7 +68,7 @@ public final class Fabric164ServerBridge implements ServerBridge {
             return resolvePlayerUuid(player);
         }
         for (ServerPlayerEntity candidate : getOnlinePlayers(srv)) {
-            if (candidate.getCommandName().equalsIgnoreCase(playerName)) {
+            if (candidate.getCommandSourceName().equalsIgnoreCase(playerName)) {
                 return resolvePlayerUuid(candidate);
             }
         }
@@ -78,7 +78,7 @@ public final class Fabric164ServerBridge implements ServerBridge {
     @Override
     public String getPlayerName(UUID playerUuid) {
         ServerPlayerEntity player = findOnlinePlayer(playerUuid);
-        return player != null ? player.getCommandName() : playerUuid.toString().substring(0, 8);
+        return player != null ? player.getCommandSourceName() : playerUuid.toString().substring(0, 8);
     }
 
     @Override
@@ -88,7 +88,7 @@ public final class Fabric164ServerBridge implements ServerBridge {
         if (srv == null || player == null) {
             return false;
         }
-        return srv.getPlayerManager().isOp(player.getCommandName());
+        return srv.getPlayerManager().isOp(player.getCommandSourceName());
     }
 
     @Override
@@ -103,7 +103,7 @@ public final class Fabric164ServerBridge implements ServerBridge {
                 player.z,
                 player.yaw,
                 player.pitch,
-                player.dimensionId
+                player.dimension
         );
     }
 
@@ -159,9 +159,9 @@ public final class Fabric164ServerBridge implements ServerBridge {
             return false;
         }
 
-        // Handle cross-dimension transfer cleanly using 1.6.4 PlayerManager
-        if (player.dimensionId != destination.dimension()) {
-            srv.getPlayerManager().teleportToDimension(player, destination.dimension());
+        // Handle cross-dimension transfer cleanly using 1.6.4 PlayerManager.changeDimension
+        if (player.dimension != destination.dimension()) {
+            srv.getPlayerManager().changeDimension(player, destination.dimension());
         }
 
         // Reset fall distance so players never suffer accidental fall damage on arrival
@@ -180,7 +180,7 @@ public final class Fabric164ServerBridge implements ServerBridge {
     public void sendMessage(UUID playerUuid, String formattedMessage) {
         ServerPlayerEntity player = findOnlinePlayer(playerUuid);
         if (player != null) {
-            player.sendMessage(ChatMessage.of(formattedMessage));
+            player.sendMessage(Text.literal(formattedMessage));
         }
     }
 

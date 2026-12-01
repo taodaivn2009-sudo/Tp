@@ -26,7 +26,7 @@ jobs:
       - name: 3. Setup Gradle & enable Gradle Cache
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
+          gradle-version: '8.8'
           cache-read-only: false
 
       - name: 4. Resolve Gradle Wrapper or provisioned Gradle
@@ -39,11 +39,11 @@ jobs:
             echo "Using repository Gradle Wrapper (./gradlew)"
           else
             echo "cmd=gradle" >> "$GITHUB_OUTPUT"
-            echo "Using Gradle 8.10.2 provisioned by gradle/actions/setup-gradle (no local setup needed)"
+            echo "Using Gradle 8.8 provisioned by gradle/actions/setup-gradle (no local setup needed)"
           fi
 
       - name: 5. Compile, run JUnit 5 tests & build JAR
-        run: ${{ steps.gradle_cmd.outputs.cmd }} test build --no-daemon --stacktrace --info
+        run: ${{ steps.gradle_cmd.outputs.cmd }} test build --no-daemon --stacktrace
 
       - name: 6. Verify built JAR integrity, classes & Fabric 1.6.4 metadata
         shell: bash

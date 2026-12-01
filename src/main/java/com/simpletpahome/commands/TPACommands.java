@@ -89,7 +89,8 @@ public final class TPACommands {
         }
 
         @Override
-        public List<String> getSuggestions(CommandSource source, String[] args) {
+        @SuppressWarnings("rawtypes")
+        public List getSuggestions(CommandSource source, String[] args) {
             return args.length == 1 ? suggestMatching(args, bridge.getOnlinePlayerNames()) : null;
         }
     }
@@ -119,7 +120,8 @@ public final class TPACommands {
         }
 
         @Override
-        public List<String> getSuggestions(CommandSource source, String[] args) {
+        @SuppressWarnings("rawtypes")
+        public List getSuggestions(CommandSource source, String[] args) {
             return args.length == 1 ? suggestMatching(args, bridge.getOnlinePlayerNames()) : null;
         }
     }

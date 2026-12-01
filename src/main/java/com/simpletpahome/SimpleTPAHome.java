@@ -128,12 +128,12 @@ public final class SimpleTPAHome implements DedicatedServerModInitializer, ModIn
 
     public void onPlayerJoin(ServerPlayerEntity player) {
         UUID uuid = this.serverBridge.resolvePlayerUuid(player);
-        this.dataStorage.getOrCreate(uuid, player.getCommandName());
+        this.dataStorage.getOrCreate(uuid, player.getCommandSourceName());
     }
 
     public void onPlayerDisconnect(ServerPlayerEntity player) {
         UUID uuid = this.serverBridge.resolvePlayerUuid(player);
-        String name = player.getCommandName();
+        String name = player.getCommandSourceName();
         this.tpaManager.onPlayerDisconnect(uuid, name);
         this.dataStorage.saveAsync(uuid);
     }

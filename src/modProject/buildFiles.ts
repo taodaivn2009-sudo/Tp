@@ -42,15 +42,14 @@ org.gradle.parallel=true
 # Target Environment (DO NOT UPGRADE)
 minecraft_version=1.6.4
 loader_version=0.16.9
-loom_version=1.8.12
-ploceus_version=1.8.3
+loom_version=1.6.12
+ploceus_version=1.6.14
 
 # OrnitheMC 1.6.4 Toolchain (Gen 2 Intermediary + Feather Mappings)
 intermediary_generation=2
-feather_build=28
-nests_build=1.6.4+build.2
-raven_build=1.6.4+build.1
-sparrow_build=1.6.4+build.1
+feather_build=2
+nests_build=3
+sparrow_build=1
 
 # Libraries
 gson_version=2.10.1
@@ -66,8 +65,8 @@ archives_base_name=SimpleTPAHome
     path: 'build.gradle',
     language: 'groovy',
     category: 'build',
-    descriptionVi: 'Build script Gradle biên dịch Java 17 trên Fabric Loom + Ploceus cho 1.6.4 và xuất file SimpleTPAHome-1.0.0.jar.',
-    descriptionEn: 'Gradle build script compiling Java 17 with Fabric Loom + Ploceus for 1.6.4 and outputting SimpleTPAHome-1.0.0.jar.',
+    descriptionVi: 'Build script Gradle biên dịch Java 17 trên Fabric Loom 1.6.12 + Ploceus 1.6.14 cho 1.6.4 và xuất file SimpleTPAHome-1.0.0.jar.',
+    descriptionEn: 'Gradle build script compiling Java 17 with Fabric Loom 1.6.12 + Ploceus 1.6.14 for 1.6.4 and outputting SimpleTPAHome-1.0.0.jar.',
     content: `plugins {
     id 'java'
     id 'fabric-loom' version "\${loom_version}"
@@ -94,12 +93,7 @@ repositories {
 }
 
 ploceus {
-    setIntermediaryGeneration(project.intermediary_generation.toInteger())
-}
-
-loom {
-    // Dedicated server target for Minecraft 1.6.4
-    serverOnlyMinecraftJar()
+    setGeneration(project.intermediary_generation.toInteger())
 }
 
 dependencies {
@@ -108,12 +102,11 @@ dependencies {
 
     modImplementation "net.fabricmc:fabric-loader:\${project.loader_version}"
 
-    // Ornithe bytecode restoration patches for 1.6.4
-    nests "net.ornithemc:nests:\${project.nests_build}"
-    exceptions "net.ornithemc:raven:\${project.raven_build}"
-    signatures "net.ornithemc:sparrow:\${project.sparrow_build}"
+    // Ornithe bytecode restoration patches for Minecraft 1.6.4
+    nests ploceus.nests(project.nests_build)
+    signatures ploceus.sparrow(project.sparrow_build)
 
-    // Bundle Gson into the mod jar since Minecraft 1.6.4 predates Gson inclusion in vanilla server jars
+    // Bundle Gson 2.10.1 alongside mod for full Java 17 compatibility
     implementation "com.google.code.gson:gson:\${project.gson_version}"
     include "com.google.code.gson:gson:\${project.gson_version}"
 
@@ -226,11 +219,11 @@ remapJar {
     path: 'gradle/wrapper/gradle-wrapper.properties',
     language: 'properties',
     category: 'build',
-    descriptionVi: 'Cấu hình Gradle Wrapper (Gradle 8.10.2) tương thích Java 17 và Fabric Loom / Ploceus 1.6.4.',
-    descriptionEn: 'Gradle Wrapper configuration (Gradle 8.10.2) compatible with Java 17 and Fabric Loom / Ploceus 1.6.4.',
+    descriptionVi: 'Cấu hình Gradle Wrapper (Gradle 8.8) tương thích Java 17 và Fabric Loom 1.6.12 / Ploceus 1.6.14.',
+    descriptionEn: 'Gradle Wrapper configuration (Gradle 8.8) compatible with Java 17 and Fabric Loom 1.6.12 / Ploceus 1.6.14.',
     content: `distributionBase=GRADLE_USER_HOME
 distributionPath=wrapper/dists
-distributionUrl=https\\://services.gradle.org/distributions/gradle-8.10.2-bin.zip
+distributionUrl=https\\://services.gradle.org/distributions/gradle-8.8-bin.zip
 networkTimeout=10000
 validateDistributionUrl=true
 zipStoreBase=GRADLE_USER_HOME
@@ -271,7 +264,7 @@ jobs:
       - name: 3. Setup Gradle & enable Gradle Cache
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.10.2'
+          gradle-version: '8.8'
           cache-read-only: false
 
       - name: 4. Resolve Gradle Wrapper or provisioned Gradle
@@ -284,11 +277,11 @@ jobs:
             echo "Using repository Gradle Wrapper (./gradlew)"
           else
             echo "cmd=gradle" >> "$GITHUB_OUTPUT"
-            echo "Using Gradle 8.10.2 provisioned by gradle/actions/setup-gradle (no local setup needed)"
+            echo "Using Gradle 8.8 provisioned by gradle/actions/setup-gradle (no local setup needed)"
           fi
 
       - name: 5. Compile, run JUnit 5 tests & build JAR
-        run: \${{ steps.gradle_cmd.outputs.cmd }} test build --no-daemon --stacktrace --info
+        run: \${{ steps.gradle_cmd.outputs.cmd }} test build --no-daemon --stacktrace
 
       - name: 6. Verify built JAR integrity, classes & Fabric 1.6.4 metadata
         shell: bash

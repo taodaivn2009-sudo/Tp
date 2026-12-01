@@ -24,12 +24,7 @@ repositories {
 }
 
 ploceus {
-    setIntermediaryGeneration(project.intermediary_generation.toInteger())
-}
-
-loom {
-    // Dedicated server target for Minecraft 1.6.4
-    serverOnlyMinecraftJar()
+    setGeneration(project.intermediary_generation.toInteger())
 }
 
 dependencies {
@@ -38,12 +33,11 @@ dependencies {
 
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-    // Ornithe bytecode restoration patches for 1.6.4
-    nests "net.ornithemc:nests:${project.nests_build}"
-    exceptions "net.ornithemc:raven:${project.raven_build}"
-    signatures "net.ornithemc:sparrow:${project.sparrow_build}"
+    // Ornithe bytecode restoration patches for Minecraft 1.6.4
+    nests ploceus.nests(project.nests_build)
+    signatures ploceus.sparrow(project.sparrow_build)
 
-    // Bundle Gson into the mod jar since Minecraft 1.6.4 predates Gson inclusion in vanilla server jars
+    // Bundle Gson 2.10.1 alongside mod for full Java 17 compatibility
     implementation "com.google.code.gson:gson:${project.gson_version}"
     include "com.google.code.gson:gson:${project.gson_version}"
 
