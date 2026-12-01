@@ -1,7 +1,7 @@
 plugins {
     id 'java'
-    id 'fabric-loom' version "${loom_version}"
-    id 'ploceus' version "${ploceus_version}"
+    id 'fabric-loom' version '1.6.12'
+    id 'ploceus' version '1.6.14'
 }
 
 version = project.mod_version
@@ -33,13 +33,11 @@ dependencies {
 
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-    // Ornithe bytecode restoration patches for Minecraft 1.6.4
+    // Ornithe bytecode nest restoration patches for Minecraft 1.6.4
     nests ploceus.nests(project.nests_build)
-    signatures ploceus.sparrow(project.sparrow_build)
 
-    // Bundle Gson 2.10.1 alongside mod for full Java 17 compatibility
+    // Minecraft 1.6.4 already ships Gson at runtime; keep on compile/test classpath without Jar-in-Jar conflict
     implementation "com.google.code.gson:gson:${project.gson_version}"
-    include "com.google.code.gson:gson:${project.gson_version}"
 
     // JUnit 5 for automated unit and integration tests
     testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
@@ -83,6 +81,6 @@ jar {
 
 remapJar {
     archiveBaseName.set('SimpleTPAHome')
-    archiveVersion.set(project.mod_version)
+    archiveVersion.set(project.mod_version.toString())
     archiveClassifier.set('')
 }

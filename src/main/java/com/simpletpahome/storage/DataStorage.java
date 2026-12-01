@@ -89,6 +89,15 @@ public final class DataStorage {
     }
 
     public void flushAllSync() {
+        if (!ioExecutor.isShutdown()) {
+            try {
+                ioExecutor.submit(() -> {}).get(5, TimeUnit.SECONDS);
+            } catch (Exception ex) {
+                if (ex instanceof InterruptedException) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        }
         for (UUID uuid : dirtyPlayers.toArray(new UUID[0])) {
             dirtyPlayers.remove(uuid);
             PlayerData data = cache.get(uuid);

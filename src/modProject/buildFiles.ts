@@ -42,14 +42,11 @@ org.gradle.parallel=true
 # Target Environment (DO NOT UPGRADE)
 minecraft_version=1.6.4
 loader_version=0.16.9
-loom_version=1.6.12
-ploceus_version=1.6.14
 
 # OrnitheMC 1.6.4 Toolchain (Gen 2 Intermediary + Feather Mappings)
 intermediary_generation=2
 feather_build=2
 nests_build=3
-sparrow_build=1
 
 # Libraries
 gson_version=2.10.1
@@ -69,8 +66,8 @@ archives_base_name=SimpleTPAHome
     descriptionEn: 'Gradle build script compiling Java 17 with Fabric Loom 1.6.12 + Ploceus 1.6.14 for 1.6.4 and outputting SimpleTPAHome-1.0.0.jar.',
     content: `plugins {
     id 'java'
-    id 'fabric-loom' version "\${loom_version}"
-    id 'ploceus' version "\${ploceus_version}"
+    id 'fabric-loom' version '1.6.12'
+    id 'ploceus' version '1.6.14'
 }
 
 version = project.mod_version
@@ -102,13 +99,11 @@ dependencies {
 
     modImplementation "net.fabricmc:fabric-loader:\${project.loader_version}"
 
-    // Ornithe bytecode restoration patches for Minecraft 1.6.4
+    // Ornithe bytecode nest restoration patches for Minecraft 1.6.4
     nests ploceus.nests(project.nests_build)
-    signatures ploceus.sparrow(project.sparrow_build)
 
-    // Bundle Gson 2.10.1 alongside mod for full Java 17 compatibility
+    // Minecraft 1.6.4 already ships Gson at runtime; keep on compile/test classpath without Jar-in-Jar conflict
     implementation "com.google.code.gson:gson:\${project.gson_version}"
-    include "com.google.code.gson:gson:\${project.gson_version}"
 
     // JUnit 5 for automated unit and integration tests
     testImplementation "org.junit.jupiter:junit-jupiter:\${project.junit_version}"
@@ -152,7 +147,7 @@ jar {
 
 remapJar {
     archiveBaseName.set('SimpleTPAHome')
-    archiveVersion.set(project.mod_version)
+    archiveVersion.set(project.mod_version.toString())
     archiveClassifier.set('')
 }
 `,
