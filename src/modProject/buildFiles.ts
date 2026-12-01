@@ -83,6 +83,10 @@ repositories {
         url = 'https://maven.ornithemc.net/releases'
     }
     maven {
+        name = 'Legacy Fabric'
+        url = 'https://maven.legacyfabric.net/'
+    }
+    maven {
         name = 'Fabric'
         url = 'https://maven.fabricmc.net/'
     }
