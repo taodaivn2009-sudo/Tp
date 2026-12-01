@@ -1,0 +1,8 @@
+{
+  "name": "SimpleTPAHome — Fabric Server 1.6.4 Mod Workbench",
+  "description": "Complete Minecraft 1.6.4 Fabric Server (Java 17) TPA & Home mod source repository, live server simulator, config & language editor, automated test suite, and GitHub Actions build package.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
