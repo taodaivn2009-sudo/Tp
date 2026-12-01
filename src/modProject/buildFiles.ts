@@ -247,11 +247,7 @@ zipStorePath=wrapper/dists
 
 on:
   push:
-    branches: [ main, master ]
-    tags:
-      - 'v*'
   pull_request:
-    branches: [ main, master ]
   workflow_dispatch:
 
 permissions:
@@ -348,19 +344,21 @@ jobs:
             echo "::error::Too few compiled classes (\${CLASS_COUNT}); JAR appears incomplete!"
             exit 1
           fi
-          for required_cls in \
-            "com/simpletpahome/SimpleTPAHome.class" \
-            "com/simpletpahome/commands/TPACommands.class" \
-            "com/simpletpahome/commands/HomeCommands.class" \
-            "com/simpletpahome/managers/TPAManager.class" \
-            "com/simpletpahome/managers/HomeManager.class" \
-            "com/simpletpahome/managers/TeleportManager.class" \
-            "com/simpletpahome/managers/CooldownManager.class" \
-            "com/simpletpahome/storage/DataStorage.class" \
-            "com/simpletpahome/config/ConfigManager.class" \
-            "com/simpletpahome/permissions/PermissionManager.class" \
-            "com/simpletpahome/language/LanguageManager.class" \
-            "com/simpletpahome/mixin/MinecraftServerMixin.class"; do
+          REQUIRED_CLASSES=(
+            "com/simpletpahome/SimpleTPAHome.class"
+            "com/simpletpahome/commands/TPACommands.class"
+            "com/simpletpahome/commands/HomeCommands.class"
+            "com/simpletpahome/managers/TPAManager.class"
+            "com/simpletpahome/managers/HomeManager.class"
+            "com/simpletpahome/managers/TeleportManager.class"
+            "com/simpletpahome/managers/CooldownManager.class"
+            "com/simpletpahome/storage/DataStorage.class"
+            "com/simpletpahome/config/ConfigManager.class"
+            "com/simpletpahome/permissions/PermissionManager.class"
+            "com/simpletpahome/language/LanguageManager.class"
+            "com/simpletpahome/mixin/MinecraftServerMixin.class"
+          )
+          for required_cls in "\${REQUIRED_CLASSES[@]}"; do
             if ! grep -qx "$required_cls" /tmp/jar_contents.txt; then
               echo "::error::Missing compiled class in JAR: $required_cls"
               exit 1

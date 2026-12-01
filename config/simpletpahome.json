@@ -1,0 +1,31 @@
+{
+  "defaultHomeLimit": 3,
+  "tpaExpirationSeconds": 60,
+  "teleportDelaySeconds": 3,
+  "tpaCooldownSeconds": 30,
+  "homeCooldownSeconds": 30,
+  "tpaSpamWindowSeconds": 5,
+  "cancelTeleportOnMove": true,
+  "moveCancelThresholdBlocks": 0.25,
+  "safeLocationCheck": true,
+  "autoSaveIntervalSeconds": 60,
+  "maxBackupsPerPlayer": 5,
+  "defaultLanguage": "vi_vn",
+  "commands": {
+    "tpa": true,
+    "tpahere": true,
+    "tpaccept": true,
+    "tpdeny": true,
+    "tpcancel": true,
+    "tpatoggle": true,
+    "sethome": true,
+    "home": true,
+    "delhome": true,
+    "homes": true,
+    "renamehome": true
+  },
+  "adminUuids": [
+    "069a79f4-44e9-4726-a5be-fca90e38aaf5"
+  ],
+  "playerPermissions": {}
+}

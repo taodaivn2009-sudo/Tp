@@ -303,18 +303,35 @@ export function DocsSection({ uiLang }: DocsSectionProps) {
           </div>
         </div>
 
-        {/* Step-by-step GitHub Web Instructions (No CLI/Java/Gradle needed) */}
-        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 text-xs text-slate-700 space-y-1.5">
+        {/* Step-by-step GitHub Web Instructions & Auto-Run Troubleshooting */}
+        <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 text-xs text-slate-700 space-y-2.5">
           <div className="font-semibold text-slate-900">
             {vi
-              ? 'Cách lấy file SimpleTPAHome-1.0.0.jar trực tiếp trên GitHub (không cần lệnh máy cá nhân):'
-              : 'How to obtain SimpleTPAHome-1.0.0.jar directly on GitHub (no local tools required):'}
+              ? 'Kiểm tra nhanh nếu GitHub Actions chưa tự chạy:'
+              : 'Quick Checklist if GitHub Actions Did Not Auto-Trigger:'}
           </div>
-          <p className="leading-relaxed">
-            {vi
-              ? '1) Tải gói .zip từ ứng dụng này và đưa lên repository GitHub (nhánh main). 2) Mở tab Actions để tải SimpleTPAHome-1.0.0.jar trong mục Artifacts sau khi build xanh. 3) Hoặc mở mục Releases → Draft a new release → tạo tag mới v1.0.0 → GitHub Actions sẽ tự đính kèm SimpleTPAHome-1.0.0.jar vào Release. Nếu có lỗi biên dịch, workflow tự giữ log chẩn đoán trong build-failure-diagnostics và chặn xuất bản Release lỗi.'
-              : '1) Upload the exported project to a GitHub repository (main branch). 2) Open the Actions tab to download SimpleTPAHome-1.0.0.jar from Artifacts once green. 3) Create tag v1.0.0 via GitHub Releases UI (or git tag) to trigger the gated publish-release job attaching SimpleTPAHome-1.0.0.jar. On any build error, diagnostic logs are preserved while invalid JARs and Releases are strictly blocked.'}
-          </p>
+          <ul className="list-disc list-inside space-y-1 leading-relaxed">
+            <li>
+              {vi
+                ? 'Đúng đường dẫn gốc: File workflow BẮT BUỘC nằm tại .github/workflows/build.yml ngay thư mục gốc repository (không nằm trong thư mục con). Gói .zip và repo hiện tại đã đặt sẵn file đúng vị trí gốc.'
+                : 'Exact root path: Workflow MUST live at .github/workflows/build.yml in repository root (never inside a subfolder). Both the exported ZIP and workspace root now place it at the exact root.'}
+            </li>
+            <li>
+              {vi
+                ? 'Nếu upload bằng trình duyệt web GitHub: Thư mục .github thường bị ẩn trên máy tính. Hãy kiểm tra trên GitHub đã thấy thư mục .github/workflows/build.yml chưa — nếu chưa, bấm Add file → Create new file, gõ tên .github/workflows/build.yml rồi dán nội dung workflow từ mục Mã nguồn Java 17.'
+                : 'If uploading via GitHub Web UI: Hidden folders starting with a dot (.github) can be skipped by file pickers. Confirm .github/workflows/build.yml appears in your repo root; if missing, create it via Add file -> Create new file.'}
+            </li>
+            <li>
+              {vi
+                ? 'Bật quyền Actions của Repo: Vào Settings → Actions → General → chọn "Allow all actions and reusable workflows" và bật "Read and write permissions" ở mục Workflow permissions.'
+                : 'Enable Repo Actions: Go to Settings -> Actions -> General -> select "Allow all actions and reusable workflows" and enable "Read and write permissions".'}
+            </li>
+            <li>
+              {vi
+                ? 'Chạy ngay lập tức: Mở tab Actions → chọn "Build & Release SimpleTPAHome (Fabric 1.6.4)" → bấm nút "Run workflow" (nhờ trigger workflow_dispatch).'
+                : 'Trigger immediately: Open Actions tab -> select "Build & Release SimpleTPAHome (Fabric 1.6.4)" -> click "Run workflow" (enabled via workflow_dispatch).'}
+            </li>
+          </ul>
         </div>
       </section>
 

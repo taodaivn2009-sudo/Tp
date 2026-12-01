@@ -55,23 +55,20 @@ export async function downloadModProjectZip(
 ): Promise<void> {
   const files = buildAllProjectFiles(config, viMessages, enMessages);
   const zip = new JSZip();
-  const root = zip.folder('SimpleTPAHome-1.6.4-Fabric');
-  if (!root) {
-    return;
-  }
 
+  // Place files directly at ZIP root so .github/workflows/build.yml sits at repo root
   for (const file of files) {
-    root.file(file.path, file.content);
+    zip.file(file.path, file.content);
   }
 
   // Also include a .gitignore for clean GitHub repository commits
-  root.file(
+  zip.file(
     '.gitignore',
     `.gradle/\nbuild/\nout/\nrun/\n.idea/\n*.iml\n.vscode/\n*.log\n`
   );
 
   // Include MIT LICENSE referenced by build.gradle
-  root.file(
+  zip.file(
     'LICENSE',
     `MIT License\n\nCopyright (c) 2026 SimpleTPAHome Contributors\n\nPermission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, subject to the following conditions:\n\nThe above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.\n`
   );

@@ -1,0 +1,94 @@
+plugins {
+    id 'java'
+    id 'fabric-loom' version "${loom_version}"
+    id 'ploceus' version "${ploceus_version}"
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    maven {
+        name = 'Ornithe Releases'
+        url = 'https://maven.ornithemc.net/releases'
+    }
+    maven {
+        name = 'Fabric'
+        url = 'https://maven.fabricmc.net/'
+    }
+    mavenCentral()
+}
+
+ploceus {
+    setIntermediaryGeneration(project.intermediary_generation.toInteger())
+}
+
+loom {
+    // Dedicated server target for Minecraft 1.6.4
+    serverOnlyMinecraftJar()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings ploceus.featherMappings(project.feather_build)
+
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+
+    // Ornithe bytecode restoration patches for 1.6.4
+    nests "net.ornithemc:nests:${project.nests_build}"
+    exceptions "net.ornithemc:raven:${project.raven_build}"
+    signatures "net.ornithemc:sparrow:${project.sparrow_build}"
+
+    // Bundle Gson into the mod jar since Minecraft 1.6.4 predates Gson inclusion in vanilla server jars
+    implementation "com.google.code.gson:gson:${project.gson_version}"
+    include "com.google.code.gson:gson:${project.gson_version}"
+
+    // JUnit 5 for automated unit and integration tests
+    testImplementation "org.junit.jupiter:junit-jupiter:${project.junit_version}"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = 'UTF-8'
+    it.options.release = 17
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand 'version': project.version
+    }
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+    testLogging {
+        events 'passed', 'skipped', 'failed'
+        exceptionFormat = 'full'
+    }
+}
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_${project.base.archivesName.get()}" }
+    }
+}
+
+remapJar {
+    archiveBaseName.set('SimpleTPAHome')
+    archiveVersion.set(project.mod_version)
+    archiveClassifier.set('')
+}
