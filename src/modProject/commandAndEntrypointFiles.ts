@@ -191,6 +191,7 @@ import com.simpletpahome.language.LanguageManager;
 import com.simpletpahome.managers.TPAManager;
 import com.simpletpahome.managers.TPAManager.RequestType;
 import net.minecraft.server.command.AbstractCommand;
+import net.minecraft.server.command.Command;
 import net.minecraft.server.command.handler.CommandRegistry;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -245,6 +246,14 @@ public final class TPACommands {
             }
             UUID playerUuid = bridge.resolvePlayerUuid(player);
             executePlayer(playerUuid, args);
+        }
+
+        @Override
+        public int compareTo(Object other) {
+            if (other instanceof Command cmd) {
+                return this.getName().compareTo(cmd.getName());
+            }
+            return 0;
         }
 
         protected abstract void executePlayer(UUID playerUuid, String[] args);
@@ -410,6 +419,7 @@ import com.simpletpahome.compat.Fabric164ServerBridge;
 import com.simpletpahome.language.LanguageManager;
 import com.simpletpahome.managers.HomeManager;
 import net.minecraft.server.command.AbstractCommand;
+import net.minecraft.server.command.Command;
 import net.minecraft.server.command.handler.CommandRegistry;
 import net.minecraft.server.command.source.CommandSource;
 import net.minecraft.server.entity.living.player.ServerPlayerEntity;
@@ -460,6 +470,14 @@ public final class HomeCommands {
                 return;
             }
             executePlayer(bridge.resolvePlayerUuid(player), args);
+        }
+
+        @Override
+        public int compareTo(Object other) {
+            if (other instanceof Command cmd) {
+                return this.getName().compareTo(cmd.getName());
+            }
+            return 0;
         }
 
         protected abstract void executePlayer(UUID playerUuid, String[] args);
