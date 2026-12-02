@@ -165,18 +165,20 @@ jobs:
       - name: Create GitHub Release & attach SimpleTPAHome-1.0.0.jar
         uses: softprops/action-gh-release@v2
         with:
-          name: "SimpleTPAHome ${{ github.ref_name }} (Fabric Server 1.6.4)"
+          name: "SimpleTPAHome ${{ github.ref_name }} (Fabric 1.6.4 / BTW CE 3.x)"
           body: |
             ## SimpleTPAHome ${{ github.ref_name }}
-            - **Minecraft:** 1.6.4 (Dedicated Server)
-            - **Mod Loader:** Fabric Loader >= 0.15.0 (Ornithe 1.6.4)
+            - **Minecraft:** 1.6.4 (Dedicated Server — Server-Side Only)
+            - **Mod Loader:** Legacy Fabric Loader >= 0.14.19
+            - **Compatibility:** Compatible with **Better Than Wolves: Community Edition (CE 3.x)** and vanilla Legacy Fabric 1.6.4
             - **Java Runtime:** Java 17
             - **Artifact:** `SimpleTPAHome-1.0.0.jar` (verified automatically by GitHub Actions)
 
-            ### Installation
+            ### Installation (with Better Than Wolves CE 3.x)
             1. Download `SimpleTPAHome-1.0.0.jar` below.
-            2. Place it into your Fabric Server 1.6.4 `mods/` folder.
-            3. Start the server with Java 17.
+            2. Place both `btwce-3.x.x.jar` (from Modrinth) and `SimpleTPAHome-1.0.0.jar` into your Legacy Fabric Server 1.6.4 `mods/` folder.
+            3. Start the server with Java 17 (`java -Xmx2G -jar fabric-server-launch.jar nogui`).
+            4. Players do NOT need to install `SimpleTPAHome` on their client (server-only mod).
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |

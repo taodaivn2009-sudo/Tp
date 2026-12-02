@@ -15,8 +15,8 @@ import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.handler.CommandRegistry;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.src.CommandHandler;
+import net.minecraft.src.EntityPlayerMP;
 
 import java.nio.file.Path;
 import java.util.UUID;
@@ -94,7 +94,9 @@ public final class SimpleTPAHome implements DedicatedServerModInitializer, ModIn
         );
 
         initialized = true;
-        System.out.println("[SimpleTPAHome] Initialized v" + MOD_VERSION + " for Minecraft 1.6.4 Fabric Server (Java 17).");
+        boolean btwLoaded = FabricLoader.getInstance().isModLoaded("btw");
+        System.out.println("[SimpleTPAHome] Initialized v" + MOD_VERSION
+                + " for Legacy Fabric Server 1.6.4 (Java 17, BetterThanWolves=" + btwLoaded + ").");
     }
 
     public static SimpleTPAHome getInstance() {
@@ -105,10 +107,10 @@ public final class SimpleTPAHome implements DedicatedServerModInitializer, ModIn
         this.serverBridge.attachServer(server);
     }
 
-    public void registerCommands(CommandRegistry registry) {
+    public void registerCommands(CommandHandler registry) {
         TPACommands.registerAll(registry, this.tpaManager, this.serverBridge, this.languageManager);
         HomeCommands.registerAll(registry, this.homeManager, this.serverBridge, this.languageManager);
-        System.out.println("[SimpleTPAHome] Registered TPA and Home commands into Minecraft 1.6.4 CommandRegistry.");
+        System.out.println("[SimpleTPAHome] Registered TPA and Home commands into Minecraft 1.6.4 CommandHandler.");
     }
 
     public void onServerTick(MinecraftServer server) {
@@ -126,14 +128,14 @@ public final class SimpleTPAHome implements DedicatedServerModInitializer, ModIn
         }
     }
 
-    public void onPlayerJoin(ServerPlayerEntity player) {
+    public void onPlayerJoin(EntityPlayerMP player) {
         UUID uuid = this.serverBridge.resolvePlayerUuid(player);
-        this.dataStorage.getOrCreate(uuid, player.getCommandSourceName());
+        this.dataStorage.getOrCreate(uuid, player.getCommandSenderName());
     }
 
-    public void onPlayerDisconnect(ServerPlayerEntity player) {
+    public void onPlayerDisconnect(EntityPlayerMP player) {
         UUID uuid = this.serverBridge.resolvePlayerUuid(player);
-        String name = player.getCommandSourceName();
+        String name = player.getCommandSenderName();
         this.tpaManager.onPlayerDisconnect(uuid, name);
         this.dataStorage.saveAsync(uuid);
     }

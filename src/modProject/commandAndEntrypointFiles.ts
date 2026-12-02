@@ -24,8 +24,8 @@ import net.fabricmc.api.DedicatedServerModInitializer;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.command.handler.CommandRegistry;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.src.CommandHandler;
+import net.minecraft.src.EntityPlayerMP;
 
 import java.nio.file.Path;
 import java.util.UUID;
@@ -103,7 +103,9 @@ public final class SimpleTPAHome implements DedicatedServerModInitializer, ModIn
         );
 
         initialized = true;
-        System.out.println("[SimpleTPAHome] Initialized v" + MOD_VERSION + " for Minecraft 1.6.4 Fabric Server (Java 17).");
+        boolean btwLoaded = FabricLoader.getInstance().isModLoaded("btw");
+        System.out.println("[SimpleTPAHome] Initialized v" + MOD_VERSION
+                + " for Legacy Fabric Server 1.6.4 (Java 17, BetterThanWolves=" + btwLoaded + ").");
     }
 
     public static SimpleTPAHome getInstance() {
@@ -114,10 +116,10 @@ public final class SimpleTPAHome implements DedicatedServerModInitializer, ModIn
         this.serverBridge.attachServer(server);
     }
 
-    public void registerCommands(CommandRegistry registry) {
+    public void registerCommands(CommandHandler registry) {
         TPACommands.registerAll(registry, this.tpaManager, this.serverBridge, this.languageManager);
         HomeCommands.registerAll(registry, this.homeManager, this.serverBridge, this.languageManager);
-        System.out.println("[SimpleTPAHome] Registered TPA and Home commands into Minecraft 1.6.4 CommandRegistry.");
+        System.out.println("[SimpleTPAHome] Registered TPA and Home commands into Minecraft 1.6.4 CommandHandler.");
     }
 
     public void onServerTick(MinecraftServer server) {
@@ -135,14 +137,14 @@ public final class SimpleTPAHome implements DedicatedServerModInitializer, ModIn
         }
     }
 
-    public void onPlayerJoin(ServerPlayerEntity player) {
+    public void onPlayerJoin(EntityPlayerMP player) {
         UUID uuid = this.serverBridge.resolvePlayerUuid(player);
-        this.dataStorage.getOrCreate(uuid, player.getCommandSourceName());
+        this.dataStorage.getOrCreate(uuid, player.getCommandSenderName());
     }
 
-    public void onPlayerDisconnect(ServerPlayerEntity player) {
+    public void onPlayerDisconnect(EntityPlayerMP player) {
         UUID uuid = this.serverBridge.resolvePlayerUuid(player);
-        String name = player.getCommandSourceName();
+        String name = player.getCommandSenderName();
         this.tpaManager.onPlayerDisconnect(uuid, name);
         this.dataStorage.saveAsync(uuid);
     }
@@ -182,19 +184,19 @@ public final class SimpleTPAHome implements DedicatedServerModInitializer, ModIn
     path: 'src/main/java/com/simpletpahome/commands/TPACommands.java',
     language: 'java',
     category: 'commands',
-    descriptionVi: 'Đăng ký 6 lệnh TPA theo API AbstractCommand thực tế của Minecraft 1.6.4 (không dùng Brigadier của phiên bản mới).',
-    descriptionEn: 'Registers all 6 TPA commands using Minecraft 1.6.4 native AbstractCommand API (no modern Brigadier APIs).',
+    descriptionVi: 'Đăng ký 6 lệnh TPA theo API CommandBase thực tế của Minecraft 1.6.4 & Better Than Wolves CE 3.x (không dùng Brigadier của phiên bản mới).',
+    descriptionEn: 'Registers all 6 TPA commands using Minecraft 1.6.4 / Better Than Wolves CE 3.x native CommandBase API (no modern Brigadier APIs).',
     content: `package com.simpletpahome.commands;
 
 import com.simpletpahome.compat.Fabric164ServerBridge;
 import com.simpletpahome.language.LanguageManager;
 import com.simpletpahome.managers.TPAManager;
 import com.simpletpahome.managers.TPAManager.RequestType;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.Command;
-import net.minecraft.server.command.handler.CommandRegistry;
-import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.src.CommandBase;
+import net.minecraft.src.CommandHandler;
+import net.minecraft.src.EntityPlayerMP;
+import net.minecraft.src.ICommand;
+import net.minecraft.src.ICommandSender;
 
 import java.util.List;
 import java.util.UUID;
@@ -203,20 +205,20 @@ public final class TPACommands {
     private TPACommands() {}
 
     public static void registerAll(
-            CommandRegistry registry,
+            CommandHandler registry,
             TPAManager tpaManager,
             Fabric164ServerBridge bridge,
             LanguageManager languageManager
     ) {
-        registry.register(new TpaCommand(tpaManager, bridge, languageManager));
-        registry.register(new TpaHereCommand(tpaManager, bridge, languageManager));
-        registry.register(new TpAcceptCommand(tpaManager, bridge, languageManager));
-        registry.register(new TpDenyCommand(tpaManager, bridge, languageManager));
-        registry.register(new TpCancelCommand(tpaManager, bridge, languageManager));
-        registry.register(new TpaToggleCommand(tpaManager, bridge, languageManager));
+        registry.registerCommand(new TpaCommand(tpaManager, bridge, languageManager));
+        registry.registerCommand(new TpaHereCommand(tpaManager, bridge, languageManager));
+        registry.registerCommand(new TpAcceptCommand(tpaManager, bridge, languageManager));
+        registry.registerCommand(new TpDenyCommand(tpaManager, bridge, languageManager));
+        registry.registerCommand(new TpCancelCommand(tpaManager, bridge, languageManager));
+        registry.registerCommand(new TpaToggleCommand(tpaManager, bridge, languageManager));
     }
 
-    private abstract static class BasePlayerCommand extends AbstractCommand {
+    private abstract static class BasePlayerCommand extends CommandBase {
         protected final TPAManager tpaManager;
         protected final Fabric164ServerBridge bridge;
         protected final LanguageManager languageManager;
@@ -234,13 +236,13 @@ public final class TPACommands {
         }
 
         @Override
-        public boolean canUse(CommandSource source) {
+        public boolean canCommandSenderUseCommand(ICommandSender source) {
             return true;
         }
 
         @Override
-        public void run(CommandSource source, String[] args) {
-            if (!(source instanceof ServerPlayerEntity player)) {
+        public void processCommand(ICommandSender source, String[] args) {
+            if (!(source instanceof EntityPlayerMP player)) {
                 bridge.sendSourceMessage(source, languageManager.format("error.player_only"));
                 return;
             }
@@ -250,8 +252,8 @@ public final class TPACommands {
 
         @Override
         public int compareTo(Object other) {
-            if (other instanceof Command cmd) {
-                return this.getName().compareTo(cmd.getName());
+            if (other instanceof ICommand cmd) {
+                return this.getCommandName().compareTo(cmd.getCommandName());
             }
             return 0;
         }
@@ -265,12 +267,12 @@ public final class TPACommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "tpa";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/tpa [player]";
         }
 
@@ -285,8 +287,8 @@ public final class TPACommands {
 
         @Override
         @SuppressWarnings("rawtypes")
-        public List getSuggestions(CommandSource source, String[] args) {
-            return args.length == 1 ? suggestMatching(args, bridge.getOnlinePlayerNames()) : null;
+        public List addTabCompletionOptions(ICommandSender source, String[] args) {
+            return args.length == 1 ? getListOfStringsMatchingLastWord(args, bridge.getOnlinePlayerNames()) : null;
         }
     }
 
@@ -296,12 +298,12 @@ public final class TPACommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "tpahere";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/tpahere <player>";
         }
 
@@ -316,8 +318,8 @@ public final class TPACommands {
 
         @Override
         @SuppressWarnings("rawtypes")
-        public List getSuggestions(CommandSource source, String[] args) {
-            return args.length == 1 ? suggestMatching(args, bridge.getOnlinePlayerNames()) : null;
+        public List addTabCompletionOptions(ICommandSender source, String[] args) {
+            return args.length == 1 ? getListOfStringsMatchingLastWord(args, bridge.getOnlinePlayerNames()) : null;
         }
     }
 
@@ -327,12 +329,12 @@ public final class TPACommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "tpaccept";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/tpaccept";
         }
 
@@ -348,12 +350,12 @@ public final class TPACommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "tpdeny";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/tpdeny";
         }
 
@@ -369,12 +371,12 @@ public final class TPACommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "tpcancel";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/tpcancel";
         }
 
@@ -390,12 +392,12 @@ public final class TPACommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "tpatoggle";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/tpatoggle";
         }
 
@@ -411,18 +413,18 @@ public final class TPACommands {
     path: 'src/main/java/com/simpletpahome/commands/HomeCommands.java',
     language: 'java',
     category: 'commands',
-    descriptionVi: 'Đăng ký 5 lệnh Home (/sethome, /home, /delhome, /homes, /renamehome) theo AbstractCommand của Minecraft 1.6.4.',
-    descriptionEn: 'Registers all 5 Home commands (/sethome, /home, /delhome, /homes, /renamehome) on Minecraft 1.6.4 AbstractCommand.',
+    descriptionVi: 'Đăng ký 5 lệnh Home (/sethome, /home, /delhome, /homes, /renamehome) theo CommandBase của Minecraft 1.6.4 & Better Than Wolves CE 3.x.',
+    descriptionEn: 'Registers all 5 Home commands (/sethome, /home, /delhome, /homes, /renamehome) on Minecraft 1.6.4 / Better Than Wolves CE 3.x CommandBase.',
     content: `package com.simpletpahome.commands;
 
 import com.simpletpahome.compat.Fabric164ServerBridge;
 import com.simpletpahome.language.LanguageManager;
 import com.simpletpahome.managers.HomeManager;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.Command;
-import net.minecraft.server.command.handler.CommandRegistry;
-import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.src.CommandBase;
+import net.minecraft.src.CommandHandler;
+import net.minecraft.src.EntityPlayerMP;
+import net.minecraft.src.ICommand;
+import net.minecraft.src.ICommandSender;
 
 import java.util.UUID;
 
@@ -430,19 +432,19 @@ public final class HomeCommands {
     private HomeCommands() {}
 
     public static void registerAll(
-            CommandRegistry registry,
+            CommandHandler registry,
             HomeManager homeManager,
             Fabric164ServerBridge bridge,
             LanguageManager languageManager
     ) {
-        registry.register(new SetHomeCommand(homeManager, bridge, languageManager));
-        registry.register(new HomeCommand(homeManager, bridge, languageManager));
-        registry.register(new DelHomeCommand(homeManager, bridge, languageManager));
-        registry.register(new HomesCommand(homeManager, bridge, languageManager));
-        registry.register(new RenameHomeCommand(homeManager, bridge, languageManager));
+        registry.registerCommand(new SetHomeCommand(homeManager, bridge, languageManager));
+        registry.registerCommand(new HomeCommand(homeManager, bridge, languageManager));
+        registry.registerCommand(new DelHomeCommand(homeManager, bridge, languageManager));
+        registry.registerCommand(new HomesCommand(homeManager, bridge, languageManager));
+        registry.registerCommand(new RenameHomeCommand(homeManager, bridge, languageManager));
     }
 
-    private abstract static class BaseHomeCommand extends AbstractCommand {
+    private abstract static class BaseHomeCommand extends CommandBase {
         protected final HomeManager homeManager;
         protected final Fabric164ServerBridge bridge;
         protected final LanguageManager languageManager;
@@ -459,13 +461,13 @@ public final class HomeCommands {
         }
 
         @Override
-        public boolean canUse(CommandSource source) {
+        public boolean canCommandSenderUseCommand(ICommandSender source) {
             return true;
         }
 
         @Override
-        public void run(CommandSource source, String[] args) {
-            if (!(source instanceof ServerPlayerEntity player)) {
+        public void processCommand(ICommandSender source, String[] args) {
+            if (!(source instanceof EntityPlayerMP player)) {
                 bridge.sendSourceMessage(source, languageManager.format("error.player_only"));
                 return;
             }
@@ -474,8 +476,8 @@ public final class HomeCommands {
 
         @Override
         public int compareTo(Object other) {
-            if (other instanceof Command cmd) {
-                return this.getName().compareTo(cmd.getName());
+            if (other instanceof ICommand cmd) {
+                return this.getCommandName().compareTo(cmd.getCommandName());
             }
             return 0;
         }
@@ -489,12 +491,12 @@ public final class HomeCommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "sethome";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/sethome [name]";
         }
 
@@ -511,12 +513,12 @@ public final class HomeCommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "home";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/home [name]";
         }
 
@@ -533,12 +535,12 @@ public final class HomeCommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "delhome";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/delhome <name>";
         }
 
@@ -555,12 +557,12 @@ public final class HomeCommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "homes";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/homes";
         }
 
@@ -576,12 +578,12 @@ public final class HomeCommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "renamehome";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/renamehome <old> <new>";
         }
 

@@ -3,7 +3,7 @@
   "id": "simpletpahome",
   "version": "${version}",
   "name": "SimpleTPAHome",
-  "description": "Production-grade TPA and Home teleportation system designed specifically for Fabric Dedicated Server 1.6.4 on Java 17.",
+  "description": "Production-grade TPA and Home teleportation system designed for Legacy Fabric Dedicated Server 1.6.4 and Better Than Wolves CE 3.x on Java 17.",
   "authors": [
     "SimpleTPAHome Maintainers"
   ],
@@ -21,8 +21,11 @@
     "simpletpahome.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.15.0",
+    "fabricloader": ">=0.14.19",
     "minecraft": "1.6.4",
     "java": ">=17"
+  },
+  "suggests": {
+    "btw": ">=3.0.0"
   }
 }

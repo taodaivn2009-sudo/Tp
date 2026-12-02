@@ -1,7 +1,7 @@
 plugins {
     id 'java'
     id 'fabric-loom' version '1.6.12'
-    id 'ploceus' version '1.6.14'
+    id 'legacy-looming' version '1.6.4'
 }
 
 version = project.mod_version
@@ -13,12 +13,8 @@ base {
 
 repositories {
     maven {
-        name = 'Ornithe Releases'
-        url = 'https://maven.ornithemc.net/releases'
-    }
-    maven {
-        name = 'Legacy Fabric'
-        url = 'https://maven.legacyfabric.net/'
+        name = 'BTW Community'
+        url = 'https://btw-community.github.io/btw-mvn/'
     }
     maven {
         name = 'Fabric'
@@ -27,20 +23,13 @@ repositories {
     mavenCentral()
 }
 
-ploceus {
-    setGeneration(project.intermediary_generation.toInteger())
-}
-
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
-    mappings ploceus.featherMappings(project.feather_build)
+    mappings "btw.community:mappings:${project.btw_mappings_version}"
 
     modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-    // Ornithe bytecode nest restoration patches for Minecraft 1.6.4
-    nests ploceus.nests(project.nests_build)
-
-    // Minecraft 1.6.4 already ships Gson at runtime; keep on compile/test classpath without Jar-in-Jar conflict
+    // Minecraft 1.6.4 & BTW CE already ship Gson at runtime; keep on compile/test classpath
     implementation "com.google.code.gson:gson:${project.gson_version}"
 
     // JUnit 5 for automated unit and integration tests

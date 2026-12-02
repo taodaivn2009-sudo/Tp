@@ -5,8 +5,8 @@ export const BUILD_AND_META_FILES: ModSourceFile[] = [
     path: 'settings.gradle',
     language: 'groovy',
     category: 'build',
-    descriptionVi: 'Cấu hình Gradle plugin repositories cho Fabric Loom và Ornithe Ploceus (Minecraft 1.6.4).',
-    descriptionEn: 'Gradle plugin repositories for Fabric Loom and Ornithe Ploceus (Minecraft 1.6.4).',
+    descriptionVi: 'Cấu hình Gradle plugin repositories cho Fabric Loom và Legacy Fabric (tương thích Better Than Wolves CE 3.x trên Minecraft 1.6.4).',
+    descriptionEn: 'Gradle plugin repositories for Fabric Loom and Legacy Fabric (compatible with Better Than Wolves CE 3.x on Minecraft 1.6.4).',
     content: `pluginManagement {
     repositories {
         maven {
@@ -14,12 +14,8 @@ export const BUILD_AND_META_FILES: ModSourceFile[] = [
             url = 'https://maven.fabricmc.net/'
         }
         maven {
-            name = 'Ornithe Releases'
-            url = 'https://maven.ornithemc.net/releases'
-        }
-        maven {
-            name = 'Ornithe Snapshots'
-            url = 'https://maven.ornithemc.net/snapshots'
+            name = 'Legacy Fabric'
+            url = 'https://maven.legacyfabric.net/'
         }
         mavenCentral()
         gradlePluginPortal()
@@ -33,20 +29,17 @@ rootProject.name = 'SimpleTPAHome'
     path: 'gradle.properties',
     language: 'properties',
     category: 'build',
-    descriptionVi: 'Khai báo phiên bản mục tiêu cố định: Minecraft 1.6.4, Fabric Loader, Ornithe Feather Gen 2 và Java 17.',
-    descriptionEn: 'Locked target environment versions: Minecraft 1.6.4, Fabric Loader, Ornithe Feather Gen 2, and Java 17.',
+    descriptionVi: 'Khai báo phiên bản mục tiêu cố định: Minecraft 1.6.4, Legacy Fabric Loader, BTW Community Mappings 1.0.3 và Java 17.',
+    descriptionEn: 'Locked target environment versions: Minecraft 1.6.4, Legacy Fabric Loader, BTW Community Mappings 1.0.3, and Java 17.',
     content: `# Gradle JVM Configuration
 org.gradle.jvmargs=-Xmx2G
 org.gradle.parallel=true
 
 # Target Environment (DO NOT UPGRADE)
+# Compatible with Legacy Fabric 1.6.4 & Better Than Wolves CE 3.0.x / 3.1.x
 minecraft_version=1.6.4
 loader_version=0.16.9
-
-# OrnitheMC 1.6.4 Toolchain (Gen 2 Intermediary + Feather Mappings)
-intermediary_generation=2
-feather_build=2
-nests_build=3
+btw_mappings_version=1.0.3
 
 # Libraries
 gson_version=2.10.1
@@ -62,12 +55,12 @@ archives_base_name=SimpleTPAHome
     path: 'build.gradle',
     language: 'groovy',
     category: 'build',
-    descriptionVi: 'Build script Gradle biên dịch Java 17 trên Fabric Loom 1.6.12 + Ploceus 1.6.14 cho 1.6.4 và xuất file SimpleTPAHome-1.0.0.jar.',
-    descriptionEn: 'Gradle build script compiling Java 17 with Fabric Loom 1.6.12 + Ploceus 1.6.14 for 1.6.4 and outputting SimpleTPAHome-1.0.0.jar.',
+    descriptionVi: 'Build script Gradle biên dịch Java 17 trên Fabric Loom 1.6.12 + Legacy Looming 1.6.4 + BTW Mappings 1.0.3 cho 1.6.4 và xuất file SimpleTPAHome-1.0.0.jar.',
+    descriptionEn: 'Gradle build script compiling Java 17 with Fabric Loom 1.6.12 + Legacy Looming 1.6.4 + BTW Mappings 1.0.3 for 1.6.4 and outputting SimpleTPAHome-1.0.0.jar.',
     content: `plugins {
     id 'java'
     id 'fabric-loom' version '1.6.12'
-    id 'ploceus' version '1.6.14'
+    id 'legacy-looming' version '1.6.4'
 }
 
 version = project.mod_version
@@ -79,12 +72,8 @@ base {
 
 repositories {
     maven {
-        name = 'Ornithe Releases'
-        url = 'https://maven.ornithemc.net/releases'
-    }
-    maven {
-        name = 'Legacy Fabric'
-        url = 'https://maven.legacyfabric.net/'
+        name = 'BTW Community'
+        url = 'https://btw-community.github.io/btw-mvn/'
     }
     maven {
         name = 'Fabric'
@@ -93,20 +82,13 @@ repositories {
     mavenCentral()
 }
 
-ploceus {
-    setGeneration(project.intermediary_generation.toInteger())
-}
-
 dependencies {
     minecraft "com.mojang:minecraft:\${project.minecraft_version}"
-    mappings ploceus.featherMappings(project.feather_build)
+    mappings "btw.community:mappings:\${project.btw_mappings_version}"
 
     modImplementation "net.fabricmc:fabric-loader:\${project.loader_version}"
 
-    // Ornithe bytecode nest restoration patches for Minecraft 1.6.4
-    nests ploceus.nests(project.nests_build)
-
-    // Minecraft 1.6.4 already ships Gson at runtime; keep on compile/test classpath without Jar-in-Jar conflict
+    // Minecraft 1.6.4 & BTW CE already ship Gson at runtime; keep on compile/test classpath
     implementation "com.google.code.gson:gson:\${project.gson_version}"
 
     // JUnit 5 for automated unit and integration tests
@@ -160,14 +142,14 @@ remapJar {
     path: 'src/main/resources/fabric.mod.json',
     language: 'json',
     category: 'resources',
-    descriptionVi: 'Metadata Fabric Mod khai báo environment: server, Minecraft 1.6.4, Java >=17 và Mixin config.',
-    descriptionEn: 'Fabric mod metadata declaring server-only environment, Minecraft 1.6.4, Java >=17, and Mixin config.',
+    descriptionVi: 'Metadata Fabric Mod khai báo environment: server, Minecraft 1.6.4, Java >=17, tương thích Better Than Wolves CE 3.x và Mixin config.',
+    descriptionEn: 'Fabric mod metadata declaring server-only environment, Minecraft 1.6.4, Java >=17, Better Than Wolves CE 3.x compatibility, and Mixin config.',
     content: `{
   "schemaVersion": 1,
   "id": "simpletpahome",
   "version": "\${version}",
   "name": "SimpleTPAHome",
-  "description": "Production-grade TPA and Home teleportation system designed specifically for Fabric Dedicated Server 1.6.4 on Java 17.",
+  "description": "Production-grade TPA and Home teleportation system designed for Legacy Fabric Dedicated Server 1.6.4 and Better Than Wolves CE 3.x on Java 17.",
   "authors": [
     "SimpleTPAHome Maintainers"
   ],
@@ -185,9 +167,12 @@ remapJar {
     "simpletpahome.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.15.0",
+    "fabricloader": ">=0.14.19",
     "minecraft": "1.6.4",
     "java": ">=17"
+  },
+  "suggests": {
+    "btw": ">=3.0.0"
   }
 }
 `,
@@ -196,8 +181,8 @@ remapJar {
     path: 'src/main/resources/simpletpahome.mixins.json',
     language: 'json',
     category: 'resources',
-    descriptionVi: 'Đăng ký 3 Mixin máy chủ 1.6.4: tick/shutdown server, đăng ký lệnh cũ (AbstractCommand), và sự kiện kết nối/ngắt kết nối người chơi.',
-    descriptionEn: 'Registers 3 server-side 1.6.4 Mixins: server tick/shutdown, legacy command registration, and player join/disconnect hooks.',
+    descriptionVi: 'Đăng ký 3 Mixin máy chủ 1.6.4 (tương thích BTW CE 3.x): tick/shutdown server, đăng ký lệnh (ServerCommandManager), và sự kiện vào/thoát người chơi.',
+    descriptionEn: 'Registers 3 server-side 1.6.4 Mixins (BTW CE 3.x compatible): server tick/shutdown, ServerCommandManager registration, and player login/logout hooks.',
     content: `{
   "required": true,
   "minVersion": "0.8",
@@ -218,8 +203,8 @@ remapJar {
     path: 'gradle/wrapper/gradle-wrapper.properties',
     language: 'properties',
     category: 'build',
-    descriptionVi: 'Cấu hình Gradle Wrapper (Gradle 8.8) tương thích Java 17 và Fabric Loom 1.6.12 / Ploceus 1.6.14.',
-    descriptionEn: 'Gradle Wrapper configuration (Gradle 8.8) compatible with Java 17 and Fabric Loom 1.6.12 / Ploceus 1.6.14.',
+    descriptionVi: 'Cấu hình Gradle Wrapper (Gradle 8.8) tương thích Java 17, Fabric Loom 1.6.12 và Legacy Looming 1.6.4 (BTW CE 3.x).',
+    descriptionEn: 'Gradle Wrapper configuration (Gradle 8.8) compatible with Java 17, Fabric Loom 1.6.12, and Legacy Looming 1.6.4 (BTW CE 3.x).',
     content: `distributionBase=GRADLE_USER_HOME
 distributionPath=wrapper/dists
 distributionUrl=https\\://services.gradle.org/distributions/gradle-8.8-bin.zip
@@ -402,18 +387,20 @@ jobs:
       - name: Create GitHub Release & attach SimpleTPAHome-1.0.0.jar
         uses: softprops/action-gh-release@v2
         with:
-          name: "SimpleTPAHome \${{ github.ref_name }} (Fabric Server 1.6.4)"
+          name: "SimpleTPAHome \${{ github.ref_name }} (Fabric 1.6.4 / BTW CE 3.x)"
           body: |
             ## SimpleTPAHome \${{ github.ref_name }}
-            - **Minecraft:** 1.6.4 (Dedicated Server)
-            - **Mod Loader:** Fabric Loader >= 0.15.0 (Ornithe 1.6.4)
+            - **Minecraft:** 1.6.4 (Dedicated Server — Server-Side Only)
+            - **Mod Loader:** Legacy Fabric Loader >= 0.14.19
+            - **Compatibility:** Compatible with **Better Than Wolves: Community Edition (CE 3.x)** and vanilla Legacy Fabric 1.6.4
             - **Java Runtime:** Java 17
             - **Artifact:** \`SimpleTPAHome-1.0.0.jar\` (verified automatically by GitHub Actions)
 
-            ### Installation
+            ### Installation (with Better Than Wolves CE 3.x)
             1. Download \`SimpleTPAHome-1.0.0.jar\` below.
-            2. Place it into your Fabric Server 1.6.4 \`mods/\` folder.
-            3. Start the server with Java 17.
+            2. Place both \`btwce-3.x.x.jar\` (from Modrinth) and \`SimpleTPAHome-1.0.0.jar\` into your Legacy Fabric Server 1.6.4 \`mods/\` folder.
+            3. Start the server with Java 17 (\`java -Xmx2G -jar fabric-server-launch.jar nogui\`).
+            4. Players do NOT need to install \`SimpleTPAHome\` on their client (server-only mod).
           generate_release_notes: true
           fail_on_unmatched_files: true
           files: |
@@ -424,37 +411,53 @@ jobs:
     path: 'README.md',
     language: 'markdown',
     category: 'docs',
-    descriptionVi: 'Tài liệu bàn giao đầy đủ: Tự động build JAR trên GitHub Actions (không cần cài Java/Gradle trên máy), cài đặt, sử dụng lệnh và chỉnh sửa config.',
-    descriptionEn: 'Complete delivery documentation: automated GitHub Actions JAR compilation (zero local Java/Gradle needed), installation, command reference, and config guide.',
-    content: `# SimpleTPAHome — Fabric Dedicated Server 1.6.4 (Java 17)
+    descriptionVi: 'Tài liệu bàn giao đầy đủ: Tự động build JAR trên GitHub Actions, cài đặt chung với Better Than Wolves CE 3.x trên Fabric Server 1.6.4 (Java 17), sử dụng lệnh và chỉnh sửa config.',
+    descriptionEn: 'Complete delivery documentation: automated GitHub Actions JAR build, Better Than Wolves CE 3.x + Legacy Fabric Server 1.6.4 (Java 17) installation, command reference, and config guide.',
+    content: `# SimpleTPAHome — Legacy Fabric Server 1.6.4 & Better Than Wolves CE 3.x (Java 17)
 
-Mod Minecraft Server nhẹ, ổn định và không chặn luồng chính (Server Main Thread) dành riêng cho **Minecraft 1.6.4 + Fabric Server (Ornithe/Legacy Fabric) + Java 17**.
+Mod Minecraft Server nhẹ, ổn định và không chặn luồng chính (Server Main Thread) dành riêng cho **Minecraft 1.6.4 + Legacy Fabric Server + Better Than Wolves: Community Edition (CE 3.x) + Java 17**.
 
 ## 1. Môi trường mục tiêu (Cố định)
 - **Minecraft:** 1.6.4
-- **Mod Loader:** Fabric Loader >= 0.15.0 (Ornithe 1.6.4 / Ploceus + Feather mappings Gen 2)
+- **Mod Loader:** Legacy Fabric Loader >= 0.14.19 (Legacy Fabric Intermediary 1.6.4 + BTW Community Mappings \`1.0.3\`)
+- **Tương thích:** Chạy chung hoàn hảo với **Better Than Wolves: Community Edition (BTW CE 3.0.x / 3.1.x)** và cả Legacy Fabric Server 1.6.4 thuần
 - **Java Runtime:** Java 17
-- **Nền tảng:** Dedicated Server (\`"environment": "server"\`)
+- **Nền tảng:** Dedicated Server (\`"environment": "server"\` — chỉ cài trên Server, Client không cần cài)
 - **File phát hành:** \`SimpleTPAHome-1.0.0.jar\`
 
 ## 2. Tự động biên dịch file JAR trên GitHub (Không cần cài Java / Gradle trên máy)
 Toàn bộ quá trình biên dịch diễn ra tự động trên **GitHub Actions** (\`.github/workflows/build.yml\`):
-1. Tạo repository mới trên GitHub và đẩy toàn bộ mã nguồn dự án lên nhánh \`main\`.
-2. GitHub Actions tự động kích hoạt, thiết lập **Java 17 + Gradle (có Cache)**, biên dịch và chạy 13 bài kiểm thử JUnit 5.
+1. Đẩy mã nguồn dự án lên nhánh \`main\` trên GitHub.
+2. GitHub Actions tự động kích hoạt, thiết lập **Java 17 + Gradle 8.8 (có Cache)**, biên dịch trên **Legacy Fabric 1.6.4 + BTW Mappings** và chạy 13 bài kiểm thử JUnit 5.
 3. Trước khi xuất bản, workflow tự động kiểm tra 6 tiêu chí của \`build/libs/SimpleTPAHome-1.0.0.jar\`: tồn tại file, dung lượng hợp lệ, chứa \`fabric.mod.json\`, đúng metadata & phụ thuộc \`minecraft: 1.6.4\` / \`java: >=17\`, đủ class đã biên dịch và bytecode chuẩn Java 17.
 4. Vào tab **Actions** → chọn lượt chạy màu xanh mới nhất → tải trực tiếp **SimpleTPAHome-1.0.0.jar** trong mục **Artifacts**.
 5. Để phát hành chính thức: trên giao diện web GitHub tạo **Tag/Release** dạng \`v1.0.0\` — workflow sẽ tự động tạo **GitHub Release** và đính kèm sẵn \`SimpleTPAHome-1.0.0.jar\`.
 
-## 3. Hướng dẫn cài đặt vào Fabric Server 1.6.4
-1. Đảm bảo máy chủ đang chạy **Fabric Server 1.6.4** trên **Java 17**.
-2. Tải \`SimpleTPAHome-1.0.0.jar\` từ GitHub Actions Artifacts hoặc GitHub Releases.
-3. Sao chép \`SimpleTPAHome-1.0.0.jar\` vào thư mục \`mods/\` của Fabric Server 1.6.4.
-4. Khởi động máy chủ. Mod sẽ tự động tạo:
-   - \`config/simpletpahome.json\` — File cấu hình chính
-   - \`config/simpletpahome/lang/vi_vn.json\` — Ngôn ngữ Tiếng Việt
-   - \`config/simpletpahome/lang/en_us.json\` — Ngôn ngữ Tiếng Anh
-   - \`config/simpletpahome/playerdata/<uuid>.json\` — Dữ liệu Home & trạng thái người chơi theo UUID
-   - \`config/simpletpahome/backups/\` — Bản sao lưu tự động
+## 3. Hướng dẫn cài đặt chung với Better Than Wolves CE 3.x trên Server 1.6.4 (Java 17)
+1. **Cài Java 17:** Đảm bảo máy chủ đã cài **Java 17** (Eclipse Temurin / Adoptium JDK 17). Kiểm tra bằng lệnh \`java -version\`.
+2. **Cài Legacy Fabric Server 1.6.4:**
+   - Tải **Legacy Fabric Installer** tại \`https://legacyfabric.net/\`.
+   - Chọn tab **Server**, Minecraft Version = **1.6.4**, Loader Version >= \`0.14.19\` (khuyến nghị bản mới nhất \`0.16.x\`).
+   - Chọn thư mục máy chủ, bấm **Install** rồi bấm **Download Server Jar** (tạo ra \`fabric-server-launch.jar\` và \`server.jar\`).
+3. **Cài Better Than Wolves CE 3.x + SimpleTPAHome vào thư mục \`mods/\`:**
+   - Tải **Better Than Wolves: Community Edition** bản 1.6.4 Legacy Fabric (ví dụ \`btwce-3.1.1.jar\`) từ Modrinth (\`https://modrinth.com/mod/btwce\`).
+   - Tải **\`SimpleTPAHome-1.0.0.jar\`** từ GitHub Actions Artifacts hoặc GitHub Releases.
+   - Chép cả 2 file vào thư mục \`mods/\` của server:
+     - \`mods/btwce-3.1.1.jar\`
+     - \`mods/SimpleTPAHome-1.0.0.jar\`
+   - *(Lưu ý: \`SimpleTPAHome\` là mod **Server-Only** — người chơi trên máy Client chỉ cần cài Better Than Wolves CE 3.x, KHÔNG cần cài thêm \`SimpleTPAHome\`).*
+4. **Khởi động Server bằng Java 17:**
+   - Windows (\`start.bat\`): \`java -Xmx2G -jar fabric-server-launch.jar nogui\`
+   - Linux (\`start.sh\`): \`java -Xmx2G -jar fabric-server-launch.jar nogui\`
+   - *(Nếu máy cài nhiều bản Java, trỏ đường dẫn đầy đủ tới \`java.exe\` của JDK 17).*
+5. **Kiểm tra khởi chạy thành công:**
+   - Trong console server sẽ hiển thị: \`[SimpleTPAHome] Initialized v1.0.0 for Legacy Fabric Server 1.6.4 (Java 17, BetterThanWolves=true).\`
+   - Mod sẽ tự động tạo:
+     - \`config/simpletpahome.json\` — File cấu hình chính
+     - \`config/simpletpahome/lang/vi_vn.json\` — Ngôn ngữ Tiếng Việt
+     - \`config/simpletpahome/lang/en_us.json\` — Ngôn ngữ Tiếng Anh
+     - \`config/simpletpahome/playerdata/<uuid>.json\` — Dữ liệu Home & trạng thái người chơi theo UUID
+     - \`config/simpletpahome/backups/\` — Bản sao lưu tự động
 
 ## 4. Hướng dẫn sử dụng lệnh
 

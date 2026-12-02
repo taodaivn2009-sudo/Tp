@@ -335,28 +335,51 @@ export function DocsSection({ uiLang }: DocsSectionProps) {
         </div>
       </section>
 
-      {/* 2. Installation on Fabric Server 1.6.4 */}
+      {/* 2. Installation on Legacy Fabric Server 1.6.4 with Better Than Wolves CE 3.x */}
       <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
         <h2 className="text-lg font-bold text-slate-900">
-          {vi ? '02. Hướng dẫn cài đặt lên Fabric Server 1.6.4 (Java 17)' : '02. Installation Guide for Fabric Server 1.6.4 (Java 17)'}
+          {vi
+            ? '02. Hướng dẫn cài đặt chung với Better Than Wolves CE 3.x trên Server 1.6.4 (Java 17)'
+            : '02. Server Installation Guide: Better Than Wolves CE 3.x + SimpleTPAHome (1.6.4 / Java 17)'}
         </h2>
-        <ol className="list-decimal list-inside space-y-2 text-sm text-slate-700 leading-relaxed">
+        <p className="text-sm text-slate-600 leading-relaxed">
+          {vi
+            ? 'SimpleTPAHome được biên dịch trên Legacy Fabric Intermediary 1.6.4 + BTW Community Mappings (1.0.3), tương thích trực tiếp với Better Than Wolves: Community Edition (CE 3.0.x / 3.1.x). Mod chạy hoàn toàn phía Server (environment: server) nên người chơi không cần cài thêm SimpleTPAHome ở Client.'
+            : 'SimpleTPAHome is compiled against Legacy Fabric Intermediary 1.6.4 + BTW Community Mappings (1.0.3) for native compatibility with Better Than Wolves: Community Edition (CE 3.0.x / 3.1.x). Because it is server-side only, clients only need BTW CE installed.'}
+        </p>
+        <ol className="list-decimal list-inside space-y-2.5 text-sm text-slate-700 leading-relaxed">
           <li>
             {vi
-              ? 'Tải file SimpleTPAHome-1.0.0.jar từ GitHub Actions Artifacts hoặc GitHub Releases.'
-              : 'Download SimpleTPAHome-1.0.0.jar from GitHub Actions Artifacts or GitHub Releases.'}
+              ? 'Cài Java 17 (Temurin / Adoptium JDK 17) trên máy chủ và kiểm tra bằng lệnh java -version.'
+              : 'Install Java 17 (Temurin / Adoptium JDK 17) on the server host and verify with java -version.'}
           </li>
           <li>
             {vi
-              ? 'Chép file SimpleTPAHome-1.0.0.jar vào thư mục mods/ của Fabric Dedicated Server 1.6.4.'
-              : 'Copy SimpleTPAHome-1.0.0.jar into your Fabric Dedicated Server 1.6.4 mods/ folder.'}
+              ? 'Tải Legacy Fabric Installer tại legacyfabric.net → chọn tab Server → Minecraft 1.6.4, Loader >= 0.14.19 (khuyến nghị 0.16.x) → bấm Install và Download Server Jar.'
+              : 'Download Legacy Fabric Installer from legacyfabric.net -> Server tab -> Minecraft 1.6.4, Loader >= 0.14.19 (recommended 0.16.x) -> click Install and Download Server Jar.'}
           </li>
           <li>
             {vi
-              ? 'Khởi động server bằng Java 17. Mod tự động sinh config/simpletpahome.json, thư mục ngôn ngữ config/simpletpahome/lang/ (vi_vn.json, en_us.json) và thư mục lưu dữ liệu playerdata/ theo UUID.'
-              : 'Start the server on Java 17. The mod auto-generates config/simpletpahome.json, config/simpletpahome/lang/ (vi_vn.json, en_us.json), and UUID-keyed playerdata/.'}
+              ? 'Tải Better Than Wolves CE bản 1.6.4 Legacy Fabric (ví dụ btwce-3.1.1.jar trên Modrinth) và tải SimpleTPAHome-1.0.0.jar từ GitHub Actions Artifacts hoặc Releases.'
+              : 'Download Better Than Wolves CE for 1.6.4 Legacy Fabric (e.g., btwce-3.1.1.jar from Modrinth) and SimpleTPAHome-1.0.0.jar from GitHub Actions Artifacts or Releases.'}
+          </li>
+          <li>
+            {vi
+              ? 'Đặt cả 2 file btwce-3.1.1.jar và SimpleTPAHome-1.0.0.jar vào thư mục mods/ của server.'
+              : 'Place both btwce-3.1.1.jar and SimpleTPAHome-1.0.0.jar inside the server mods/ directory.'}
+          </li>
+          <li>
+            {vi
+              ? 'Chạy server bằng Java 17 với lệnh: java -Xmx2G -jar fabric-server-launch.jar nogui. Console sẽ hiện dòng BetterThanWolves=true và tự tạo config/simpletpahome.json cùng thư mục ngôn ngữ & dữ liệu người chơi.'
+              : 'Launch with Java 17: java -Xmx2G -jar fabric-server-launch.jar nogui. The console will log BetterThanWolves=true and auto-generate config/simpletpahome.json, lang files, and UUID playerdata.'}
           </li>
         </ol>
+        <div className="bg-slate-950 text-slate-100 rounded-lg p-4 font-mono text-xs overflow-x-auto space-y-1">
+          <div className="text-slate-400">
+            {vi ? '# Lệnh khởi động Legacy Fabric Server 1.6.4 (Windows start.bat / Linux start.sh)' : '# Legacy Fabric Server 1.6.4 startup command (Windows start.bat / Linux start.sh)'}
+          </div>
+          <div>java -Xmx2G -Xms1G -jar fabric-server-launch.jar nogui</div>
+        </div>
       </section>
 
       {/* 3. Command Reference Tables */}
@@ -438,8 +461,10 @@ export function DocsSection({ uiLang }: DocsSectionProps) {
           </p>
           <div className="bg-slate-950 text-slate-100 rounded-lg p-4 font-mono text-xs space-y-1.5">
             <div className="text-slate-400">
-              {vi ? '# Cấu trúc thư mục runtime trên Fabric Server 1.6.4' : '# Runtime directory layout on Fabric Server 1.6.4'}
+              {vi ? '# Cấu trúc thư mục runtime trên Legacy Fabric Server 1.6.4 + BTW CE 3.x' : '# Runtime directory layout on Legacy Fabric Server 1.6.4 + BTW CE 3.x'}
             </div>
+            <div>fabric-server-launch.jar</div>
+            <div>mods/btwce-3.1.1.jar</div>
             <div>mods/SimpleTPAHome-1.0.0.jar</div>
             <div>config/simpletpahome.json</div>
             <div>config/simpletpahome/lang/vi_vn.json</div>

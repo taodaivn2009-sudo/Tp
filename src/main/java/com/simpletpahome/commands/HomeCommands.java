@@ -3,11 +3,11 @@ package com.simpletpahome.commands;
 import com.simpletpahome.compat.Fabric164ServerBridge;
 import com.simpletpahome.language.LanguageManager;
 import com.simpletpahome.managers.HomeManager;
-import net.minecraft.server.command.AbstractCommand;
-import net.minecraft.server.command.Command;
-import net.minecraft.server.command.handler.CommandRegistry;
-import net.minecraft.server.command.source.CommandSource;
-import net.minecraft.server.entity.living.player.ServerPlayerEntity;
+import net.minecraft.src.CommandBase;
+import net.minecraft.src.CommandHandler;
+import net.minecraft.src.EntityPlayerMP;
+import net.minecraft.src.ICommand;
+import net.minecraft.src.ICommandSender;
 
 import java.util.UUID;
 
@@ -15,19 +15,19 @@ public final class HomeCommands {
     private HomeCommands() {}
 
     public static void registerAll(
-            CommandRegistry registry,
+            CommandHandler registry,
             HomeManager homeManager,
             Fabric164ServerBridge bridge,
             LanguageManager languageManager
     ) {
-        registry.register(new SetHomeCommand(homeManager, bridge, languageManager));
-        registry.register(new HomeCommand(homeManager, bridge, languageManager));
-        registry.register(new DelHomeCommand(homeManager, bridge, languageManager));
-        registry.register(new HomesCommand(homeManager, bridge, languageManager));
-        registry.register(new RenameHomeCommand(homeManager, bridge, languageManager));
+        registry.registerCommand(new SetHomeCommand(homeManager, bridge, languageManager));
+        registry.registerCommand(new HomeCommand(homeManager, bridge, languageManager));
+        registry.registerCommand(new DelHomeCommand(homeManager, bridge, languageManager));
+        registry.registerCommand(new HomesCommand(homeManager, bridge, languageManager));
+        registry.registerCommand(new RenameHomeCommand(homeManager, bridge, languageManager));
     }
 
-    private abstract static class BaseHomeCommand extends AbstractCommand {
+    private abstract static class BaseHomeCommand extends CommandBase {
         protected final HomeManager homeManager;
         protected final Fabric164ServerBridge bridge;
         protected final LanguageManager languageManager;
@@ -44,13 +44,13 @@ public final class HomeCommands {
         }
 
         @Override
-        public boolean canUse(CommandSource source) {
+        public boolean canCommandSenderUseCommand(ICommandSender source) {
             return true;
         }
 
         @Override
-        public void run(CommandSource source, String[] args) {
-            if (!(source instanceof ServerPlayerEntity player)) {
+        public void processCommand(ICommandSender source, String[] args) {
+            if (!(source instanceof EntityPlayerMP player)) {
                 bridge.sendSourceMessage(source, languageManager.format("error.player_only"));
                 return;
             }
@@ -59,8 +59,8 @@ public final class HomeCommands {
 
         @Override
         public int compareTo(Object other) {
-            if (other instanceof Command cmd) {
-                return this.getName().compareTo(cmd.getName());
+            if (other instanceof ICommand cmd) {
+                return this.getCommandName().compareTo(cmd.getCommandName());
             }
             return 0;
         }
@@ -74,12 +74,12 @@ public final class HomeCommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "sethome";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/sethome [name]";
         }
 
@@ -96,12 +96,12 @@ public final class HomeCommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "home";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/home [name]";
         }
 
@@ -118,12 +118,12 @@ public final class HomeCommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "delhome";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/delhome <name>";
         }
 
@@ -140,12 +140,12 @@ public final class HomeCommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "homes";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/homes";
         }
 
@@ -161,12 +161,12 @@ public final class HomeCommands {
         }
 
         @Override
-        public String getName() {
+        public String getCommandName() {
             return "renamehome";
         }
 
         @Override
-        public String getUsage(CommandSource source) {
+        public String getCommandUsage(ICommandSender source) {
             return "/renamehome <old> <new>";
         }
 
